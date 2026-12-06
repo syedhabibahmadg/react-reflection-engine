@@ -25,7 +25,7 @@ For the separate n8n laptop check, start Docker Desktop, run `docker start react
 - `engine.py` contains the prompt, local model request, action loop, reflection feedback and terminal entry point.
 - `project_tools.py` implements binary arithmetic and city-to-temperature lookup.
 - `cases.json` holds five questions and grading expectations. `evaluate.py` runs them. `results.txt` contains the recorded live traces and scores.
-- `VIVA.md` contains the questionnaire and oral walkthrough. `PROJECT_LOG.md` records implementation issues and fixes.
+- `PROJECT_LOG.md` records implementation issues and fixes.
 - `.env.example` holds shareable defaults. `.gitignore` excludes the local copy and Python caches. `requirements.txt` documents the standard-library-only setup.
 
 ## Reading the scores
