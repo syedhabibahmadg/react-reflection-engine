@@ -1,0 +1,40 @@
+[
+  {
+    "question": "What is 19 times 4?",
+    "actions": [
+      "calculator"
+    ],
+    "expected": 76
+  },
+  {
+    "question": "What is 14 minus 20?",
+    "actions": [
+      "calculator"
+    ],
+    "expected": -6
+  },
+  {
+    "question": "What is 27 divided by 3? Give the numeric answer.",
+    "actions": [
+      "calculator"
+    ],
+    "expected": 9,
+    "break_first": true
+  },
+  {
+    "question": "What is the current temperature in Lahore in Celsius?",
+    "actions": [
+      "weather"
+    ],
+    "city": "Lahore"
+  },
+  {
+    "question": "Get the current temperature in Karachi in Celsius, then use the calculator to add 5. Give the adjusted temperature.",
+    "actions": [
+      "weather",
+      "calculator"
+    ],
+    "city": "Karachi",
+    "offset": 5
+  }
+]
