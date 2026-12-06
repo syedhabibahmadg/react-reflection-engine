@@ -1,33 +1,36 @@
 # ReAct and Reflection Engine
 
-A pure Python class project. Local Ollama selects the next action, Python runs a tool, and the observation becomes part of the next model request.
+A pure Python agent that answers arithmetic and current-temperature questions using a local Ollama model. On each turn, the model requests a tool in JSON. Python executes it and feeds the result or error back to the model. The loop stops at a final answer or after eight turns.
 
-## Fresh PowerShell terminal
+## Run locally
 
-Clone once with `git clone https://github.com/syedhabibahmadg/react-reflection-engine.git`. On the demo laptop open PowerShell and run:
+Install Python 3.10+ and Ollama, then start Ollama. The project uses the Python standard library. Weather queries need internet access to reach Open-Meteo.
 
 ```powershell
-cd "$HOME\GenAI_Class\react-reflection-engine"
-ollama list
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
+git clone https://github.com/syedhabibahmadg/react-reflection-engine.git
+cd react-reflection-engine
+ollama pull qwen3:1.7b
 python engine.py "What is 18 times 7?"
-python engine.py --break-first "What is 27 divided by 3?"
-python engine.py "Get the current temperature in Karachi in Celsius, then use the calculator to add 5. Give the adjusted temperature."
-python evaluate.py
 ```
 
-Start Ollama if its service is offline. On a new machine install Python 3.10+ and Ollama, then run `ollama pull qwen3:1.7b`. Weather needs internet access. Open-Meteo requires no key for this class demo. The calculator and model run locally.
+To change the model or local server address, copy `.env.example` to `.env` and edit its values.
 
-For the separate n8n laptop check, start Docker Desktop, run `docker start react-viva-n8n` and open http://localhost:5678. The Python engine runs independently of n8n.
+## Try error recovery
 
-## File guide
+```powershell
+python engine.py --break-first "What is 27 divided by 3?"
+```
 
-- `engine.py` contains the prompt, local model request, action loop, reflection feedback and terminal entry point.
-- `project_tools.py` implements binary arithmetic and city-to-temperature lookup.
-- `cases.json` holds five questions and grading expectations. `evaluate.py` runs them. `results.txt` contains the recorded live traces and scores.
-- `PROJECT_LOG.md` records implementation issues and fixes.
-- `.env.example` holds shareable defaults. `.gitignore` excludes the local copy and Python caches. `requirements.txt` documents the standard-library-only setup.
+This deliberately corrupts the first calculator input. The trace shows the rejected input, the error sent back to the model, and the next action the model chooses.
 
-## Reading the scores
+## Try both tools
 
-Accuracy checks the last numeric value in the answer and the sequence of successful tools. Weather targets come from the same live observation to avoid stale expected temperatures. Tool success counts successful calls over attempts, including the intentionally broken call. Recovery counts injected-error cases that retry successfully and pass the answer check. The small dataset measures these specific questions. Inspect the full traces for wording and units.
+```powershell
+python engine.py "Get the current temperature in Karachi in Celsius, then use the calculator to add 5."
+```
+
+## Evaluate
+
+Run `python evaluate.py` to repeat the five questions in [cases.json](cases.json). In the [recorded run](results.txt), all five answers passed, six of seven tool calls succeeded, and the model recovered from the one injected failure. The evaluator checks the last number in the answer and the sequence of successful tools. Weather answers are checked against the temperature returned during that run.
+
+The prompt, model settings and retry loop are in [engine.py](engine.py). The calculator and weather lookup are in [project_tools.py](project_tools.py).
